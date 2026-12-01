@@ -349,6 +349,8 @@ export function createRibbonBow(stage: HTMLElement): RibbonBow | null {
 
   const render = (t = lastT) => {
     if (mode === 'wait') return;
+    // The card can have no size for a moment (e.g. the page is hidden); skip drawing until it does.
+    if (!canvas.width || !canvas.height) { resize(); if (!canvas.width || !canvas.height) return; }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     // A small tug on tap; the whole bow tightens for a moment.

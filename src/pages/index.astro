@@ -7,7 +7,6 @@ import Lanterns from '../components/Lanterns.astro';
 import Drape from '../components/Drape.astro';
 import GiftQrTeaser from '../components/GiftQrTeaser.astro';
 import { wedding } from '../config/wedding';
-const archDate = new Date(wedding.ceremonyStartsAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'Asia/Manila' });
 ---
 <Layout title={`${wedding.bride} & ${wedding.groom} · A wedding invitation`}>
   <a class="skip-link" href="#invitation">Skip to invitation</a>
@@ -36,130 +35,6 @@ const archDate = new Date(wedding.ceremonyStartsAt).toLocaleDateString('en-US', 
       </div>
     </section>
 
-    <section class="hero hero-arch" aria-labelledby="couple-names">
-      <div class="arch arch-copy left hero-reveal" style="--d:.5s" data-land={JSON.stringify([[19, 13], [9, 16.5], [93.4, 16.7], [75, 14.5], [90, 62], [78.5, 60], [14, 60], [7.5, 63], [31, 89.5], [78.5, 69.5]])} aria-hidden="true">
-        <img class="arch-art" src="/hero/arch-left.webp" width="303" height="660" alt="" decoding="async" />
-        <div class="arch-figure-wrap">
-          <svg class="arch-figure groom" viewBox="0 0 120 300" aria-hidden="true" focusable="false">
-            <defs>
-              <linearGradient id="fg-barong" x1="0" x2="1"><stop offset="0" stop-color="#f6eddf"/><stop offset=".6" stop-color="#ebdec8"/><stop offset="1" stop-color="#d8c5a7"/></linearGradient>
-              <linearGradient id="fg-pants" x1="0" x2="1"><stop offset="0" stop-color="#5c4235"/><stop offset="1" stop-color="#3d2a21"/></linearGradient>
-              <linearGradient id="fg-skin" x1="0" x2="1"><stop offset="0" stop-color="#f1d5b7"/><stop offset="1" stop-color="#d8ae88"/></linearGradient>
-            </defs>
-            <path d="M41 146 37 281h14l6-112 5 112h14l-2-135z" fill="url(#fg-pants)"/>
-            <path d="M34 279h18l1 7H30c0-4 1-6 4-7zm28 0h16c4 1 7 3 7 7H62z" fill="#1d1512"/>
-            <path d="M53 44h10v14H53z" fill="url(#fg-skin)"/>
-            <path d="M37 59c6-7 34-7 40 0l3 91c-14 6-31 6-44 0z" fill="url(#fg-barong)"/>
-            <path d="M52 64v82M62 64v82" stroke="#fffaf1" stroke-width="2.6" stroke-dasharray="1.6 1.8" opacity=".9"/>
-            <path d="M47 68c3 9 3 22 2 32m18-32c-3 9-3 22-2 32" stroke="#d6c3a5" stroke-width=".8" fill="none"/>
-            <path d="M51 55h12l-1 7-5 4-5-4z" fill="#f3e9d8" stroke="#d6c3a5" stroke-width=".7"/>
-            <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M42 64 44 94 64 50M73 64l13 24-4-38" stroke="#c9b493" stroke-width="11"/>
-              <path d="M42 64 44 94 64 50M73 64l13 24-4-38" stroke="#efe4d2" stroke-width="9"/>
-            </g>
-            <ellipse cx="58" cy="35" rx="11" ry="13.5" fill="url(#fg-skin)"/>
-            <path d="M47 37c-3-15 7-22 17-20 7 1 10 7 9 13-6-5-15-5-21 1l-1 9z" fill="#33241c"/>
-            <rect x="63" y="28" width="25" height="16" rx="3" fill="#2a201b"/>
-            <rect x="69" y="24" width="8" height="5" rx="1" fill="#2a201b"/>
-            <circle cx="89" cy="36" r="6.5" fill="#3b2f29" stroke="#17110e" stroke-width="1.5"/>
-            <circle cx="89" cy="36" r="2.6" fill="#7d6a5d"/>
-            <ellipse cx="65" cy="45" rx="4.6" ry="4" fill="url(#fg-skin)"/><ellipse cx="82" cy="46" rx="4.6" ry="4" fill="url(#fg-skin)"/>
-          </svg>
-        </div>
-      </div>
-      <div class="arch hero-reveal" style="--d:.2s" id="hero-arch" data-land={JSON.stringify([[81, 13], [91, 16.5], [6.6, 16.7], [25, 14.5], [10, 62], [21.5, 60], [86, 60], [92.5, 63], [69, 89.5], [21.5, 69.5]])}>
-        <img class="arch-art" src="/hero/arch.webp" width="303" height="660" alt="" decoding="async" fetchpriority="high" />
-        <div class="arch-text">
-          <h2 id="couple-names" class="arch-names"><span class="hero-name">{wedding.bride}</span><span class="ampersand" id="hero-ampersand">&amp;</span><span class="hero-name">{wedding.groom}</span></h2>
-          <p class="arch-date">{archDate}</p>
-          <span class="arch-rule" aria-hidden="true"><i></i></span>
-          <p class="arch-venue">{wedding.venue}</p>
-        </div>
-        <!-- Phones show only this arch, so the couple stands here on small screens. -->
-        <div class="arch-figure-wrap phone-couple" aria-hidden="true">
-          <svg class="arch-figure bride phone" viewBox="0 0 120 300" aria-hidden="true" focusable="false">
-            <defs>
-              <linearGradient id="fbm-gown" x1="0" x2="1"><stop offset="0" stop-color="#fffaf2"/><stop offset=".55" stop-color="#f3e8d6"/><stop offset="1" stop-color="#dfcdb1"/></linearGradient>
-              <linearGradient id="fbm-skin" x1="0" x2="1"><stop offset="0" stop-color="#f2d7ba"/><stop offset="1" stop-color="#d9b08b"/></linearGradient>
-            </defs>
-            <path d="M58 44c14 6 20 40 22 84 2 60 8 108 30 158-14 2-24 1-30-2-6-60-14-120-22-170z" fill="#fffdf8" opacity=".35"/>
-            <path d="M38 106c8 8 22 8 29 2 10 44 26 110 47 176-30 9-66 9-96 0 5-60 12-120 20-178z" fill="url(#fbm-gown)"/>
-            <path d="M48 116c-4 50-10 110-16 168M57 118c2 50 4 110 10 168M64 114c10 50 20 110 32 172" stroke="#d5c1a2" stroke-width="1" fill="none" opacity=".75"/>
-            <path d="M20 280c30 9 62 9 94 3" stroke="#d5c1a2" stroke-width="1" fill="none" opacity=".6"/>
-            <path d="M43 52h8l1 15H42z" fill="url(#fbm-skin)"/>
-            <path d="M31 67c6-6 25-6 31 0v6H32z" fill="url(#fbm-skin)"/>
-            <path d="M60 68c8 5 15 2 18-16" stroke="url(#fbm-skin)" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-            <ellipse cx="78" cy="50" rx="3.2" ry="4.4" fill="url(#fbm-skin)"/>
-            <path d="M33 72c4-4 10-4 14 0 4-4 10-4 15 0l5 36c-8 7-22 7-30 0z" fill="url(#fbm-gown)"/>
-            <path d="M33 72c4-4 10-4 14 0 4-4 10-4 15 0" stroke="#d5c1a2" stroke-width=".8" fill="none"/>
-            <path d="M38 104c8 4 20 4 29 0" stroke="#e8d9c1" stroke-width="2" fill="none"/>
-            <path d="M35 72c-6 12-6 24 0 34 3 5 8 8 12 9" stroke="url(#fbm-skin)" stroke-width="5.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-            <g transform="translate(46 115)"><path d="M-2 8 -4 26M2 8l3 18" stroke="#8a7357" stroke-width="1.1"/><circle r="6" fill="#f7efe2"/><circle cx="-5" cy="3" r="4.5" fill="#efdcc4"/><circle cx="5" cy="3" r="4.5" fill="#f3e3cf"/><circle cy="-4" r="4" fill="#fffaf2"/></g>
-            <g transform="rotate(-10 46 40)">
-              <ellipse cx="46" cy="40" rx="10" ry="13" fill="url(#fbm-skin)"/>
-              <path d="M35 41c-2-15 9-22 18-19 7 2 9 9 7 16-6-6-15-6-23 3z" fill="#3a271f"/>
-              <circle cx="57" cy="44" r="6.5" fill="#3a271f"/>
-              <path d="M57 39c4 2 6 5 5 9" stroke="#f6efe3" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-            </g>
-          </svg>
-          <svg class="arch-figure groom phone" viewBox="0 0 120 300" aria-hidden="true" focusable="false">
-            <defs>
-              <linearGradient id="fgm-barong" x1="0" x2="1"><stop offset="0" stop-color="#f6eddf"/><stop offset=".6" stop-color="#ebdec8"/><stop offset="1" stop-color="#d8c5a7"/></linearGradient>
-              <linearGradient id="fgm-pants" x1="0" x2="1"><stop offset="0" stop-color="#5c4235"/><stop offset="1" stop-color="#3d2a21"/></linearGradient>
-              <linearGradient id="fgm-skin" x1="0" x2="1"><stop offset="0" stop-color="#f1d5b7"/><stop offset="1" stop-color="#d8ae88"/></linearGradient>
-            </defs>
-            <path d="M41 146 37 281h14l6-112 5 112h14l-2-135z" fill="url(#fgm-pants)"/>
-            <path d="M34 279h18l1 7H30c0-4 1-6 4-7zm28 0h16c4 1 7 3 7 7H62z" fill="#1d1512"/>
-            <path d="M53 44h10v14H53z" fill="url(#fgm-skin)"/>
-            <path d="M37 59c6-7 34-7 40 0l3 91c-14 6-31 6-44 0z" fill="url(#fgm-barong)"/>
-            <path d="M52 64v82M62 64v82" stroke="#fffaf1" stroke-width="2.6" stroke-dasharray="1.6 1.8" opacity=".9"/>
-            <path d="M47 68c3 9 3 22 2 32m18-32c-3 9-3 22-2 32" stroke="#d6c3a5" stroke-width=".8" fill="none"/>
-            <path d="M51 55h12l-1 7-5 4-5-4z" fill="#f3e9d8" stroke="#d6c3a5" stroke-width=".7"/>
-            <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M42 64 44 94 64 50M73 64l13 24-4-38" stroke="#c9b493" stroke-width="11"/>
-              <path d="M42 64 44 94 64 50M73 64l13 24-4-38" stroke="#efe4d2" stroke-width="9"/>
-            </g>
-            <ellipse cx="58" cy="35" rx="11" ry="13.5" fill="url(#fgm-skin)"/>
-            <path d="M47 37c-3-15 7-22 17-20 7 1 10 7 9 13-6-5-15-5-21 1l-1 9z" fill="#33241c"/>
-            <rect x="63" y="28" width="25" height="16" rx="3" fill="#2a201b"/>
-            <rect x="69" y="24" width="8" height="5" rx="1" fill="#2a201b"/>
-            <circle cx="89" cy="36" r="6.5" fill="#3b2f29" stroke="#17110e" stroke-width="1.5"/>
-            <circle cx="89" cy="36" r="2.6" fill="#7d6a5d"/>
-            <ellipse cx="65" cy="45" rx="4.6" ry="4" fill="url(#fgm-skin)"/><ellipse cx="82" cy="46" rx="4.6" ry="4" fill="url(#fgm-skin)"/>
-          </svg>
-        </div>
-      </div>
-      <div class="arch arch-copy right hero-reveal" style="--d:.5s" data-land={JSON.stringify([[81, 13], [91, 16.5], [6.6, 16.7], [25, 14.5], [10, 62], [21.5, 60], [86, 60], [92.5, 63], [69, 89.5], [21.5, 69.5]])} aria-hidden="true">
-        <img class="arch-art" src="/hero/arch-right.webp" width="303" height="660" alt="" decoding="async" />
-        <div class="arch-figure-wrap">
-          <svg class="arch-figure bride" viewBox="0 0 120 300" aria-hidden="true" focusable="false">
-            <defs>
-              <linearGradient id="fb-gown" x1="0" x2="1"><stop offset="0" stop-color="#fffaf2"/><stop offset=".55" stop-color="#f3e8d6"/><stop offset="1" stop-color="#dfcdb1"/></linearGradient>
-              <linearGradient id="fb-skin" x1="0" x2="1"><stop offset="0" stop-color="#f2d7ba"/><stop offset="1" stop-color="#d9b08b"/></linearGradient>
-            </defs>
-            <path d="M58 44c14 6 20 40 22 84 2 60 8 108 30 158-14 2-24 1-30-2-6-60-14-120-22-170z" fill="#fffdf8" opacity=".35"/>
-            <path d="M38 106c8 8 22 8 29 2 10 44 26 110 47 176-30 9-66 9-96 0 5-60 12-120 20-178z" fill="url(#fb-gown)"/>
-            <path d="M48 116c-4 50-10 110-16 168M57 118c2 50 4 110 10 168M64 114c10 50 20 110 32 172" stroke="#d5c1a2" stroke-width="1" fill="none" opacity=".75"/>
-            <path d="M20 280c30 9 62 9 94 3" stroke="#d5c1a2" stroke-width="1" fill="none" opacity=".6"/>
-            <path d="M43 52h8l1 15H42z" fill="url(#fb-skin)"/>
-            <path d="M31 67c6-6 25-6 31 0v6H32z" fill="url(#fb-skin)"/>
-            <path d="M35 68c-8 5-15 2-18-16" stroke="url(#fb-skin)" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-            <ellipse cx="17" cy="50" rx="3.2" ry="4.4" fill="url(#fb-skin)"/>
-            <path d="M33 72c4-4 10-4 14 0 4-4 10-4 15 0l5 36c-8 7-22 7-30 0z" fill="url(#fb-gown)"/>
-            <path d="M33 72c4-4 10-4 14 0 4-4 10-4 15 0" stroke="#d5c1a2" stroke-width=".8" fill="none"/>
-            <path d="M38 104c8 4 20 4 29 0" stroke="#e8d9c1" stroke-width="2" fill="none"/>
-            <path d="M61 72c6 12 6 24 0 34-3 5-8 8-12 9" stroke="url(#fb-skin)" stroke-width="5.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-            <g transform="translate(46 115)"><path d="M-2 8 -4 26M2 8l3 18" stroke="#8a7357" stroke-width="1.1"/><circle r="6" fill="#f7efe2"/><circle cx="-5" cy="3" r="4.5" fill="#efdcc4"/><circle cx="5" cy="3" r="4.5" fill="#f3e3cf"/><circle cy="-4" r="4" fill="#fffaf2"/></g>
-            <g transform="rotate(-10 46 40)">
-              <ellipse cx="46" cy="40" rx="10" ry="13" fill="url(#fb-skin)"/>
-              <path d="M35 41c-2-15 9-22 18-19 7 2 9 9 7 16-6-6-15-6-23 3z" fill="#3a271f"/>
-              <circle cx="57" cy="44" r="6.5" fill="#3a271f"/>
-              <path d="M57 39c4 2 6 5 5 9" stroke="#f6efe3" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-            </g>
-          </svg>
-        </div>
-      </div>
-    </section>
 
     <section class="film-section" aria-labelledby="film-title">
       <svg class="film-reel" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
@@ -383,7 +258,6 @@ const archDate = new Date(wedding.ceremonyStartsAt).toLocaleDateString('en-US', 
   <script src="../scripts/countdown.ts"></script>
   <script src="../scripts/film.ts"></script>
   <script src="../scripts/venue-sketch.ts"></script>
-  <script src="../scripts/butterflies.ts"></script>
   <script src="../scripts/rsvp-photos.ts"></script>
   <script src="../scripts/gifts.ts"></script>
   <script src="../scripts/film-strip.ts"></script>
