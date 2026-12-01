@@ -692,3 +692,14 @@ html:has(.film-viewer[open]){overflow:hidden}
    and the doors stay at full brightness while they swing open.) */
 .ribbon-stage:disabled{opacity:1;cursor:default}
 .is-opening .door-face.front{filter:none}
+
+/* ---------- Typography ---------- */
+/* Film section: the invitation line in the same italic serif as "Swipe the film…". */
+.film-section .film-invite{font:italic 400 clamp(19px,2.2vw,24px)/1.5 var(--serif);letter-spacing:.3px;text-transform:none;color:#f1e3cfd9}
+/* RSVP lookup card: the same upright serif as "Rooted in faith…". */
+.rsvp-stack #invitation-lookup>p,
+.rsvp-stack #lookup-form label{font:400 clamp(17px,1.9vw,19px)/1.55 var(--serif);letter-spacing:.2px}
+.rsvp-stack #lookup-form label{font-size:17px}
+.rsvp-stack #lookup-form input{font:400 18px/1.3 var(--serif)}
+.rsvp-stack #lookup-form input::placeholder{font:400 17px var(--serif)}
+.rsvp-stack #lookup-form .button{font:500 18px/1 var(--serif);letter-spacing:.3px}

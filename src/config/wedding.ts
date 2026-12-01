@@ -8,9 +8,9 @@ export const wedding = {
   groomFullName: 'Emmanuel Ladera',
   sampleDetails: false,
   date: '6 February 2027',
-  time: 'Ceremony at 3:30 in the afternoon',
+  time: 'Ceremony at 4:00 in the afternoon',
   // Used by the countdown. Include the timezone (Singapore / Philippines = +08:00).
-  ceremonyStartsAt: '2027-02-06T15:30:00+08:00',
+  ceremonyStartsAt: '2027-02-06T16:00:00+08:00',
   // Background video of the opening section (in /public). Set to '' to show a plain dark background.
   teaserVideoUrl: '/video/teaser.mp4',
   // Only this part of the video loops behind the names (skips the film's own title and end cards).
@@ -31,8 +31,8 @@ export const wedding = {
   couplePhotos: ['/couple/photo-1.webp', '/couple/photo-2.webp', '/couple/photo-3.webp', '/couple/photo-4.webp'],
   // Order of the day, shown in "The Program" section. icon: assemble | ceremony | cocktail | reception
   program: [
-    { time: '3:00', period: 'PM', title: 'Assemble', icon: 'assemble' },
-    { time: '3:30', period: 'PM', title: 'Ceremony', icon: 'ceremony' },
+    { time: '3:30', period: 'PM', title: 'Assemble', icon: 'assemble' },
+    { time: '4:00', period: 'PM', title: 'Ceremony', icon: 'ceremony' },
     { time: '5:00', period: 'PM', title: 'Cocktail Hour', icon: 'cocktail' },
     { time: '6:00', period: 'PM', title: 'Reception', icon: 'reception' },
   ],
