@@ -3,6 +3,10 @@ import { db, failure, json, readJson, requireAdmin } from '../../lib/server';
 import { InputError, isUuid, textField, parseGuestNames } from '../../lib/validation';
 import { deliverNotification } from '../../lib/email';
 import { MEMORY_BUCKET } from '../../lib/memories';
+import { wedding } from '../../config/wedding';
+import { deadlineForNewInvitation, endOfDayManila } from '../../lib/rsvp-window';
+import { missingColumn } from '../../lib/rsvp-window-server';
+const DEADLINE_MIGRATION = 'Per-invitation RSVP deadlines need a database update. Run supabase/migrations/009_rsvp_deadline_per_invitation.sql in the Supabase SQL editor, then try again.';
 export const prerender = false;
 
 const MAX_BULK_REMOVE = 100;
@@ -33,11 +37,17 @@ export const GET: APIRoute = async (context) => {
     await requireAdmin(context);
     const store = db();
     const rows: Record<string, unknown>[] = [];
+    // Include each invitation's own RSVP deadline (migration 009); work without it until that runs.
+    let deadlines = true;
+    const columns = () => `id,token,code,household,max_guests,created_at,${deadlines ? 'rsvp_closes_at,' : ''}invitation_guests(id,name,position,attending),responses(name,email,attending,guests,message,updated_at)`;
+    const page = (start: number) => store.from('invitations').select(columns()).is('removed_at', null).order('created_at').order('id').range(start, start + 499);
     for (let start = 0; ; start += 500) {
-      const { data, error } = await store.from('invitations').select('id,token,code,household,max_guests,created_at,invitation_guests(id,name,position,attending),responses(name,email,attending,guests,message,updated_at)').is('removed_at', null).order('created_at').order('id').range(start, start + 499);
+      let { data, error } = await page(start);
+      if (deadlines && missingColumn(error)) { deadlines = false; ({ data, error } = await page(start)); }
       if (error?.code === '42703') throw new InputError('Invitation codes need a database update. Run supabase/migrations/005_invitation_codes.sql in the Supabase SQL editor, then refresh.', 503);
       if (error) throw error;
-      rows.push(...data); if (data.length < 500) break;
+      const got = (data ?? []) as unknown as Record<string, unknown>[];
+      rows.push(...got); if (got.length < 500) break;
     }
     const { count, error } = await store.from('notification_outbox').select('id', { count: 'exact', head: true }).neq('status', 'sent');
     if (error) throw error;
@@ -47,7 +57,7 @@ export const GET: APIRoute = async (context) => {
       if (error) throw error;
       photoGuests.push(...data); if (data.length < 500) break;
     }
-    return json({ invitations: rows, photoGuests, pendingEmails: count ?? 0 });
+    return json({ invitations: rows, photoGuests, pendingEmails: count ?? 0, rsvp: { siteClosesAt: wedding.rsvpClosesAt, siteDeadline: wedding.rsvpDeadline, perInvitation: deadlines } });
   } catch (error) { return failure(error); }
 };
 export const POST: APIRoute = async (context) => {
@@ -91,6 +101,16 @@ export const POST: APIRoute = async (context) => {
       if (error) throw error;
       return json({ success: true, code: data?.code });
     }
+    if (body.action === 'set-deadline') {
+      // Reopen / extend one invitation's RSVP (a date), or set it back to the main deadline (empty).
+      if (!isUuid(body.id)) throw new InputError('Invalid invitation.');
+      const closesAt = body.date ? endOfDayManila(String(body.date)) : null;
+      if (body.date && !closesAt) throw new InputError('Please choose a valid date.');
+      const { error } = await store.from('invitations').update({ rsvp_closes_at: closesAt }).eq('id', body.id);
+      if (missingColumn(error)) throw new InputError(DEADLINE_MIGRATION, 503);
+      if (error) throw error;
+      return json({ saved: true, rsvpClosesAt: closesAt });
+    }
     if (body.action !== 'create' && body.action !== 'rename') throw new InputError('Unknown action.');
     const household = textField(body.household, 'a household name', 120);
     const names = parseGuestNames(body.names);
@@ -100,8 +120,16 @@ export const POST: APIRoute = async (context) => {
       if (error) throw error;
       return json({ saved:true });
     }
+    // A chosen "RSVP open until" date, or (after the main deadline) two weeks, so late invites work.
+    if (body.rsvpUntil && !endOfDayManila(String(body.rsvpUntil))) throw new InputError('Please choose a valid RSVP date.');
+    const closesAt = deadlineForNewInvitation(body.rsvpUntil ? String(body.rsvpUntil) : null, wedding.rsvpClosesAt);
+    if (closesAt) {
+      const { error: probe } = await store.from('invitations').select('rsvp_closes_at').limit(1);
+      if (missingColumn(probe)) throw new InputError(DEADLINE_MIGRATION, 503);
+    }
     const { data, error } = await store.rpc('create_named_invitation', { p_household:household, p_names:names });
     if (error) throw error;
+    if (closesAt) { const { error: setError } = await store.from('invitations').update({ rsvp_closes_at: closesAt }).eq('id', data.id); if (setError) throw setError; }
     const { data: created, error: codeError } = await store.from('invitations').select('code').eq('id', data.id).maybeSingle();
     if (codeError) throw codeError;
     return json({ token: data.token, code: created?.code ?? null }, 201);

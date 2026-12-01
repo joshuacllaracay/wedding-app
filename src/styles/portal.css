@@ -327,3 +327,15 @@
 .seat-table-menu-list button{padding:9px 12px;background:none;text-align:left;font-size:12px;color:var(--ink);border-radius:4px}
 .seat-table-menu-list button:hover,.seat-table-menu-list button:focus-visible{background:#ede6de;outline:none}
 .seat-table-menu-list .is-danger{color:#8b3631}
+
+/* Per-invitation RSVP window */
+.rsvp-window{font-weight:500}
+.rsvp-window.is-open{color:#425039}
+.rsvp-window.is-closed{color:#794c3d}
+.rsvp-deadline-note{margin:0 0 12px}
+.deadline-dialog{width:min(440px,calc(100vw - 28px));padding:26px 24px;border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink)}
+.deadline-dialog::backdrop{background:#2e1f1780}
+.deadline-dialog h2{font:32px var(--serif);margin:0 0 6px}
+.deadline-dialog input{margin-bottom:8px}
+.deadline-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:16px}
+.deadline-actions .button{min-height:44px}

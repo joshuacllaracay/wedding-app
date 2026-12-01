@@ -236,6 +236,7 @@ import { wedding } from '../config/wedding';
       </div>
       <Orchid id="orchid-rsvp" class="rsvp-orchid" />
       <div class="rsvp-panel">
+        <div id="rsvp-closed" class="rsvp-closed" hidden><h3>RSVPs are now closed</h3><p>Thank you so much for your love. The RSVP for this invitation has closed. If you need to reach us, please contact {wedding.bride} &amp; {wedding.groom} directly.</p></div>
         <div id="invitation-lookup"><h3>A place just for you</h3><p>Open the personal link {wedding.bride} &amp; {wedding.groom} sent you, or enter your 6-character invitation code below.</p><form id="lookup-form"><label for="invite-code">Invitation code</label><input id="invite-code" name="token" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. K7MP3Q" /><button class="button" type="submit">Find my invitation <span aria-hidden="true">→</span></button></form></div>
         <form id="rsvp-form" hidden>
           <p class="invitation-for">RESERVED WITH LOVE FOR <strong id="household-name"></strong></p>

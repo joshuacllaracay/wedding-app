@@ -22,6 +22,7 @@ before(async()=>{
   await pg.exec(await readFile(new URL('../supabase/migrations/006_guest_confirmation_email.sql',import.meta.url),'utf8'));
   await pg.exec(await readFile(new URL('../supabase/migrations/007_six_character_codes.sql',import.meta.url),'utf8'));
   await pg.exec(await readFile(new URL('../supabase/migrations/008_seating.sql',import.meta.url),'utf8'));
+  await pg.exec(await readFile(new URL('../supabase/migrations/009_rsvp_deadline_per_invitation.sql',import.meta.url),'utf8'));
   const created=await pg.query<{result:{id:string;token:string}}>("select public.create_named_invitation('Alex & Sam',array['Alex','Sam']) as result");token=created.rows[0].result.token;
   const guests=await pg.query<{id:string}>('select id from public.invitation_guests where invitation_id=$1 order by position',[created.rows[0].result.id]);[guest1,guest2]=guests.rows.map(g=>g.id);
   const outsider=await pg.query<{result:{id:string}}>("select public.create_named_invitation('Jamie',array['Jamie']) as result");
@@ -236,4 +237,13 @@ test('seating: tables enforce seats, people can be moved, unseated, and added by
   assert.equal((await pg.query('select 1 from public.seating_people where guest_id = any($1)',[[ana,ben]])).rows.length,0);
   for(const role of ['anon','authenticated'])
     assert.equal((await pg.query<{allowed:boolean}>("select has_function_privilege($1,'public.seat_people(uuid,uuid[],uuid[])','EXECUTE') as allowed",[role])).rows[0].allowed,false);
+});
+
+test('each invitation can carry its own RSVP deadline (migration 009), empty by default', async () => {
+  const { rows } = await pg.query<{ id: string; rsvp_closes_at: string | null }>("select id, rsvp_closes_at from public.invitations limit 1");
+  assert.ok(rows.length, 'expected an invitation from the earlier tests');
+  assert.equal(rows[0].rsvp_closes_at, null);
+  await pg.query("update public.invitations set rsvp_closes_at = '2027-01-15T23:59:59+08:00' where id = $1", [rows[0].id]);
+  const { rows: after } = await pg.query<{ closes: string }>("select to_char(rsvp_closes_at at time zone 'Asia/Manila', 'YYYY-MM-DD HH24:MI:SS') as closes from public.invitations where id = $1", [rows[0].id]);
+  assert.equal(after[0].closes, '2027-01-15 23:59:59');
 });

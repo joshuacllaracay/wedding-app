@@ -1,13 +1,13 @@
 import type { APIRoute } from 'astro';
-import { wedding } from '../../config/wedding';
 import { db, failure, json, readJson } from '../../lib/server';
 import { InputError, parseNamedRsvp } from '../../lib/validation';
 import { deliverNotification } from '../../lib/email';
+import { assertRsvpOpen } from '../../lib/rsvp-window-server';
 export const prerender = false;
 export const POST: APIRoute = async ({ request }) => {
   try {
     const body = parseNamedRsvp(await readJson(request));
-    if (wedding.rsvpClosesAt && Date.now() > Date.parse(wedding.rsvpClosesAt)) throw new InputError('The RSVP deadline has passed. Please contact the couple directly.', 403);
+    await assertRsvpOpen(db(), { token: body.token });
     const { data, error } = await db().rpc('submit_named_rsvp', { p_token: body.token, p_name: body.name, p_email: body.email, p_attending: body.attending, p_guest_ids: body.guestIds, p_message: body.message });
     if (error) {
       if (error.message.includes('INVITATION_NOT_FOUND')) throw new InputError('Please check your invitation code.', 404);

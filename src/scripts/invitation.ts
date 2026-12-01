@@ -94,10 +94,15 @@ async function loadInvitation(code: string) {
     }
     attendanceChanged();
     lookup.hidden = true; form.hidden = false; setStatus('');
-  } catch (error) { setStatus(error instanceof Error ? error.message : 'Unable to load your invitation.'); }
+  } catch (error) {
+    if (error instanceof Error && error.message.startsWith('RSVPs closed')) { showClosed(); return; }
+    setStatus(error instanceof Error ? error.message : 'Unable to load your invitation.');
+  }
   finally { button.disabled = false; }
 }
 lookupForm.addEventListener('submit', event => { event.preventDefault(); void loadInvitation($<HTMLInputElement>('#invite-code').value); });
+// Each invitation has its own RSVP window; when the server says this one has closed, show the closed note.
+const showClosed = () => { lookup.hidden = true; form.hidden = true; $('#rsvp-closed').hidden = false; setStatus(''); };
 if (token) { $<HTMLInputElement>('#invite-code').value = token; void loadInvitation(token); }
 form.addEventListener('submit', async event => {
   event.preventDefault();
@@ -114,7 +119,10 @@ form.addEventListener('submit', async event => {
     $('#submit-rsvp').firstChild!.textContent = 'Update with love ';
     setStatus('');
     success.setAttribute('tabindex', '-1'); success.focus({ preventScroll: true });
-  } catch (error) { setStatus(error instanceof Error ? error.message : 'Unable to send your response. Please try again.'); }
+  } catch (error) {
+    if (error instanceof Error && error.message.startsWith('RSVPs closed')) { showClosed(); return; }
+    setStatus(error instanceof Error ? error.message : 'Unable to send your response. Please try again.');
+  }
   finally { button.disabled = false; }
 });
 $('#edit-rsvp').addEventListener('click', () => { form.hidden = false; success.hidden = true; $<HTMLInputElement>('#guest-name').focus(); });

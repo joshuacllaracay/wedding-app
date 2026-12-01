@@ -3,9 +3,15 @@ import { csvCell } from '../lib/validation';
 import { invitationLink, uploadLink } from '../lib/invitation-link';
 import { confirmDialog } from '../lib/confirm-dialog';
 type Rsvp = { name: string; email: string; attending: boolean; guests: number; message: string; updated_at: string };
-type Invitation = { id: string; token: string; code?: string | null; household: string; max_guests: number; created_at: string; invitation_guests:{id:string;name:string;position:number;attending:boolean|null}[]; responses: Rsvp | Rsvp[] | null };
+type Invitation = { id: string; token: string; code?: string | null; household: string; max_guests: number; created_at: string; rsvp_closes_at?: string | null; invitation_guests:{id:string;name:string;position:number;attending:boolean|null}[]; responses: Rsvp | Rsvp[] | null };
 const $ = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
 let invitations: Invitation[] = [];
+let rsvpInfo = { siteClosesAt: '', siteDeadline: '', perInvitation: false };
+const fmtDate = (iso: string) => new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'Asia/Manila' }).format(new Date(iso));
+const closesAtFor = (invite: Invitation) => invite.rsvp_closes_at || rsvpInfo.siteClosesAt;
+const isClosed = (iso: string) => { const t = Date.parse(iso); return Number.isFinite(t) && Date.now() > t; };
+// Date-input value (YYYY-MM-DD) for a moment, in Philippine time.
+const dateValue = (ms: number) => new Date(ms + 8 * 3600_000).toISOString().slice(0, 10);
 let loaded = false;
 let editingId: string | null = null;
 const status = $('#dashboard-status');
@@ -117,6 +123,14 @@ function render() {
       name.append(code);
     }
     name.append(element('small', `Allowance: ${invite.max_guests} ${invite.max_guests === 1 ? 'person' : 'people'}`));
+    // RSVP window for this invitation (its own date, or the main deadline).
+    const deadline = closesAtFor(invite);
+    if (deadline) {
+      const closed = isClosed(deadline);
+      const note = element('small', `${closed ? 'RSVP closed' : 'RSVP open until'} ${fmtDate(deadline)}${invite.rsvp_closes_at ? ' · own date' : ''}`);
+      note.className = `rsvp-window ${closed ? 'is-closed' : 'is-open'}`;
+      name.append(note);
+    }
     for (const guest of invite.invitation_guests.sort((a,b)=>a.position-b.position)) name.append(element('small', `${guest.name}${guest.attending===true?' · attending':guest.attending===false?' · not attending':''}`));
     const attendance = element('td'); const badge = element('span', rsvp ? rsvp.attending ? 'Attending' : 'Declined' : 'Awaiting reply'); badge.className = `badge ${rsvp ? rsvp.attending ? 'accepted' : 'declined' : ''}`; attendance.append(badge);
     const count = element('td', rsvp ? String(rsvp.guests) : '—');
@@ -172,7 +186,10 @@ function render() {
         status.textContent = `Invitation for ${invite.household} permanently deleted.${photos}${result.cleanupPending ? ' Some photo files could not be removed from storage; please try again later.' : ''}`;
       } catch (error) { showError(error); remove.disabled = false; }
     });
-    actions.append(copy, qr, uploadQr, edit, rotate, remove); sharing.append(actions); row.append(pick, name, attendance, count, details, sharing); rows.append(row);
+    const deadlineButton = element('button', isClosed(closesAtFor(invite)) ? 'Reopen RSVP' : 'RSVP deadline');
+    deadlineButton.hidden = !rsvpInfo.perInvitation;
+    deadlineButton.addEventListener('click', () => openDeadline(invite));
+    actions.append(copy, qr, uploadQr, edit, deadlineButton, rotate, remove); sharing.append(actions); row.append(pick, name, attendance, count, details, sharing); rows.append(row);
   }
   updateBulkBar();
   $('#guest-list-empty').hidden = filtered.length > 0;
@@ -190,12 +207,48 @@ async function load() {
   status.textContent = 'Loading your guest list…';
   try {
     const result = await request(); invitations = result.invitations; loaded = true;
+    if (result.rsvp) rsvpInfo = result.rsvp;
+    renderDeadlineNote();
     for (const id of [...selected]) if (!invitations.some(invite => invite.id === id)) selected.delete(id);
     $('#notification-bar').hidden = result.pendingEmails === 0;
     $('#pending-emails').textContent = String(result.pendingEmails);
     render(); status.textContent = '';
   } catch (error) { showError(error); }
 }
+function renderDeadlineNote() {
+  const note = $('#rsvp-deadline-note');
+  if (!rsvpInfo.siteClosesAt) { note.textContent = ''; return; }
+  const closed = isClosed(rsvpInfo.siteClosesAt);
+  note.textContent = rsvpInfo.perInvitation
+    ? `Main RSVP deadline: ${rsvpInfo.siteDeadline}${closed ? ' (passed)' : ''}. ${closed ? 'New invitations stay open for 14 days unless you pick a date. ' : ''}Use "RSVP deadline" or "Reopen RSVP" on a guest to give them their own date.`
+    : `Main RSVP deadline: ${rsvpInfo.siteDeadline}. To reopen guests or invite people after it, run supabase/migrations/009_rsvp_deadline_per_invitation.sql in Supabase.`;
+  $('#rsvp-until-field').hidden = !rsvpInfo.perInvitation;
+}
+// ---- Reopen / extend one invitation's RSVP ----
+let deadlineInvite: Invitation | null = null;
+const deadlineDialog = $<HTMLDialogElement>('#deadline-dialog');
+function openDeadline(invite: Invitation) {
+  deadlineInvite = invite;
+  const current = closesAtFor(invite);
+  $('#deadline-for').textContent = `${invite.household}: currently ${isClosed(current) ? 'closed since' : 'open until'} ${fmtDate(current)}${invite.rsvp_closes_at ? ' (own date)' : ' (main deadline)'}.`;
+  const input = $<HTMLInputElement>('#deadline-date'); input.min = dateValue(Date.now());
+  input.value = isClosed(current) ? dateValue(Date.now() + 14 * 86400_000) : dateValue(Date.parse(current));
+  $('#deadline-hint').textContent = 'Their existing link, QR and code work until this date. Nothing else changes.';
+  $<HTMLButtonElement>('#deadline-reset').hidden = !invite.rsvp_closes_at;
+  deadlineDialog.showModal();
+}
+async function saveDeadline(date: string) {
+  if (!deadlineInvite) return;
+  const invite = deadlineInvite;
+  try {
+    const result = await request({ action: 'set-deadline', id: invite.id, date });
+    deadlineDialog.close(); await load();
+    status.textContent = result.rsvpClosesAt ? `RSVP for ${invite.household} is open until ${fmtDate(result.rsvpClosesAt)}. Their link, QR and code work again.` : `${invite.household} now follows the main RSVP deadline.`;
+  } catch (error) { deadlineDialog.close(); showError(error); }
+}
+$('#deadline-form').addEventListener('submit', event => { event.preventDefault(); void saveDeadline($<HTMLInputElement>('#deadline-date').value); });
+$('#deadline-reset').addEventListener('click', () => { void saveDeadline(''); });
+$('#deadline-cancel').addEventListener('click', () => deadlineDialog.close());
 const resetAndRender = () => { page = 0; if (loaded) render(); };
 $('#search').addEventListener('input', resetAndRender);
 $('#filter-response').addEventListener('change', resetAndRender);
@@ -220,7 +273,7 @@ createForm.addEventListener('submit', async event => {
   try {
     const names=[String(values.get('firstGuest')??'').trim()];if($<HTMLSelectElement>('#max-guests').value==='2')names.push(String(values.get('secondGuest')??'').trim());
     const household=String(values.get('household')??'').trim()||names.join(' & ').slice(0,120);
-    const result=await request({action:editingId?'rename':'create',id:editingId,household,names});
+    const result=await request({action:editingId?'rename':'create',id:editingId,household,names,rsvpUntil:String(values.get('rsvpUntil')??'')});
     if(!editingId)showCreatedLink(linkFor(result),result.code);resetEditor();await load();
   }
   catch (error) { showError(error); }

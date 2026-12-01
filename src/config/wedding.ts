@@ -41,9 +41,10 @@ export const wedding = {
   mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Montebello+Hotel+Cebu+City',
   // Shown at the bottom of the venue section.
   venueUrl: 'https://www.montebello.ph',
-  rsvpDeadline: '6 January 2027',
+  rsvpDeadline: 'December 31, 2026',
   // Optional ISO instant, including timezone, e.g. 2027-01-06T23:59:59+08:00.
-  rsvpClosesAt: '',
+  // After this moment (end of the day, Philippine time) RSVP links, codes and QR codes stop working.
+  rsvpClosesAt: '2026-12-31T23:59:59+08:00',
   dressCode: 'Formal attire',
   // Dress code section. Edit the wording freely.
   dressCodeIntro: 'We kindly invite our guests to dress in formal attire and adhere to the colors as we celebrate this special occasion.',

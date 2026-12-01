@@ -61,7 +61,7 @@ async function openWith(entered:string) {
   const button = $<HTMLButtonElement>('#code-submit');
   button.disabled = true; message.textContent = 'Finding your invitation…';
   try {
-    const found = await post('/api/invitation', { token: entered.trim() });
+    const found = await post('/api/invitation', { token: entered.trim(), purpose: 'memories' });
     token = found.token; remember(token);
     await refresh();
     message.textContent = '';

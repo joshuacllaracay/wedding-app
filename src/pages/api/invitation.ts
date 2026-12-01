@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { db, failure, json, readJson } from '../../lib/server';
 import { InputError, isUuid, normalizeInvitationCode } from '../../lib/validation';
+import { assertRsvpOpen } from '../../lib/rsvp-window-server';
 export const prerender = false;
 async function clientKey(request: Request, clientAddress: string | undefined) {
   // On Vercel, x-forwarded-for is set by the platform to the visitor's IP.
@@ -28,6 +29,8 @@ export const POST: APIRoute = async (context) => {
     const { data, error } = await store.from('invitations').select('id, household, max_guests,invitation_guests(id,name,position,attending)').eq('token', token).is('removed_at', null).maybeSingle();
     if (error) throw error;
     if (!data) throw new InputError('We could not find that invitation. Please check your code.', 404);
+    // After its deadline, an invitation's link/code/QR no longer opens the RSVP (photo sharing still may).
+    if (body.purpose !== 'memories') await assertRsvpOpen(store, { id: data.id });
     const { data: response, error: responseError } = await store.from('responses').select('name,email,attending,guests,message').eq('invitation_id', data.id).maybeSingle();
     if (responseError) throw responseError;
     const { data: memoriesOpen, error: memoriesError } = await store.rpc('memories_are_open');
