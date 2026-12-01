@@ -686,3 +686,9 @@ html:has(.film-viewer[open]){overflow:hidden}
     radial-gradient(ellipse at 50% 16%,#a07a5c 0,#0000 50%),
     linear-gradient(180deg,#8a6a52 0%,#725540 26%,#5a4132 50%,#3a281e 78%,#2a1c14 100%);
   background-blend-mode:soft-light,normal,normal}
+
+/* ---------- Opening card: no dimming on tap ----------
+   (The card is disabled after the tap so it can't be opened twice; that shouldn't fade it,
+   and the doors stay at full brightness while they swing open.) */
+.ribbon-stage:disabled{opacity:1;cursor:default}
+.is-opening .door-face.front{filter:none}
